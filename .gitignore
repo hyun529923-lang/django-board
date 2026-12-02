@@ -8,8 +8,9 @@ db.sqlite3
 __pycache__/
 *.pyc
 
-# 비밀값 파일 (혹시 만들 경우)
+# 비밀값 파일
 .env
+mysql.cnf
 
 # 편집기 설정
 .vscode/

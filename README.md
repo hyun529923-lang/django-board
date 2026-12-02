@@ -10,7 +10,7 @@ Django로 만든 아주 간단한 게시판입니다.
 |---|---|
 | Python | 3.14 |
 | Django | 6.1.3 |
-| DB | SQLite (MySQL로 바꿀 준비 되어 있음) |
+| DB | **MySQL 8.4** (`board_db`) · SQLite로 되돌리는 설정도 주석으로 있음 |
 | 화면 | Bootstrap 5.3 (CDN) |
 
 ## 폴더 구조
@@ -38,9 +38,12 @@ cd C:\Claud_work\Python\project4
 py -3.14 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+copy mysql.cnf.example mysql.cnf      # 그다음 mysql.cnf 의 password 를 내 비밀번호로
 python manage.py migrate
 python manage.py runserver
 ```
+
+(MySQL에 `board_db` 와 `board_user` 가 먼저 있어야 한다 → 아래 「MySQL 준비」)
 
 브라우저에서 http://127.0.0.1:8000 을 엽니다. 끝낼 때는 터미널에서 `Ctrl+C`.
 
@@ -67,26 +70,23 @@ python manage.py createsuperuser
 python manage.py test
 ```
 
-## MySQL로 바꾸기
+## MySQL 준비 (처음 한 번)
 
-1. MySQL에 접속해서 DB와 전용 계정을 만든다 (`mysql -u root -p`)
+1. MySQL에 root 로 접속한다 (`mysql -u root -p` → `mysql>` 이 나온 뒤 입력)
 
    ```sql
    CREATE DATABASE board_db CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
    CREATE USER 'board_user'@'localhost' IDENTIFIED BY '여기에_비밀번호';
    GRANT ALL PRIVILEGES ON board_db.* TO 'board_user'@'localhost';
+   GRANT ALL PRIVILEGES ON test_board_db.* TO 'board_user'@'localhost';   -- 자동 테스트용
    ```
 
-2. `config/settings.py` 에서 SQLite 설정을 주석 처리하고, 아래 MySQL 설정의 주석을 푼다.
-3. 비밀번호는 코드에 쓰지 않고 환경 변수로 넣는다
-
-   ```powershell
-   $env:MYSQL_PASSWORD = "여기에_비밀번호"
-   python manage.py migrate
-   python manage.py runserver
-   ```
+2. `mysql.cnf.example` 을 복사해 `mysql.cnf` 를 만들고 `password` 를 위 비밀번호로 바꾼다.
+   `mysql.cnf` 는 `.gitignore` 에 있어서 GitHub에 올라가지 않는다.
+3. `python manage.py migrate` → 테이블이 `board_db` 에 만들어진다.
 
 MySQL 드라이버 `mysqlclient` 는 `requirements.txt` 에 들어 있다.
+SQLite로 되돌리려면 `config/settings.py` 의 주석을 바꾼다.
 
 ## 주의
 

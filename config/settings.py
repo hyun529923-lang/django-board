@@ -81,29 +81,27 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-# 지금은 SQLite (파일 하나짜리 DB: project4\db.sqlite3)
+# 지금은 MySQL (board_db)
+# 접속 정보(DB 이름, 계정, 비밀번호)는 코드가 아니라 mysql.cnf 파일에서 읽는다.
+# mysql.cnf 는 .gitignore 에 있어 GitHub에 올라가지 않는다 → 견본: mysql.cnf.example
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.mysql',
+        'OPTIONS': {
+            'read_default_file': str(BASE_DIR / 'mysql.cnf'),
+            'charset': 'utf8mb4',
+        },
+        'TEST': {'NAME': 'test_board_db'},   # 자동 테스트용 임시 DB
     }
 }
 
-# ── MySQL로 바꿀 때 ───────────────────────────────────────────
-# 1) MySQL에서 DB와 계정을 만든다 (README.md 의 "MySQL로 바꾸기" 참고)
-# 2) 위 SQLite 설정을 주석 처리하고 아래 주석을 푼다
-# 3) 비밀번호는 코드에 쓰지 말고 환경 변수 MYSQL_PASSWORD 로 넣는다
-# 4) python manage.py migrate
+# ── 다시 SQLite로 돌아가고 싶을 때 ─────────────────────────────
+# 위 MySQL 설정을 주석 처리하고 아래 주석을 푼 뒤 python manage.py migrate
 #
 # DATABASES = {
 #     'default': {
-#         'ENGINE': 'django.db.backends.mysql',
-#         'NAME': 'board_db',
-#         'USER': 'board_user',
-#         'PASSWORD': os.environ.get('MYSQL_PASSWORD', ''),
-#         'HOST': '127.0.0.1',
-#         'PORT': '3306',
-#         'OPTIONS': {'charset': 'utf8mb4'},
+#         'ENGINE': 'django.db.backends.sqlite3',
+#         'NAME': BASE_DIR / 'db.sqlite3',
 #     }
 # }
 

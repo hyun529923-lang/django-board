@@ -13,8 +13,15 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 import os
 from pathlib import Path
 
+import dj_database_url
+from dotenv import load_dotenv
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# 내 PC에서는 project4\.env 파일의 값을 환경 변수로 읽는다 (.env 는 GitHub에 안 올라감)
+# Render 에서는 화면의 Environment 에 넣은 값이 환경 변수가 된다
+load_dotenv(BASE_DIR / '.env')
 
 
 # Quick-start development settings - unsuitable for production
@@ -29,9 +36,20 @@ SECRET_KEY = os.environ.get(
 )
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# 내 PC: True (기본) / Render: 환경 변수 DEBUG=False
+DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = []
+# 접속을 허용할 주소: 내 PC + Render 가 알려 주는 내 사이트 주소
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
+CSRF_TRUSTED_ORIGINS = []
+RENDER_HOST = os.environ.get('RENDER_EXTERNAL_HOSTNAME')   # 예: django-board.onrender.com
+if RENDER_HOST:
+    ALLOWED_HOSTS.append(RENDER_HOST)
+    CSRF_TRUSTED_ORIGINS.append(f'https://{RENDER_HOST}')
+    # 배포 사이트는 https 로만: 로그인 쿠키를 https 에서만 보냄
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 
 # Application definition
@@ -51,6 +69,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',   # 배포 서버에서 CSS·JS 파일 전달
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -82,19 +101,27 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-# 지금은 MySQL (board_db)
-# 접속 정보(DB 이름, 계정, 비밀번호)는 코드가 아니라 mysql.cnf 파일에서 읽는다.
-# mysql.cnf 는 .gitignore 에 있어 GitHub에 올라가지 않는다 → 견본: mysql.cnf.example
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'OPTIONS': {
-            'read_default_file': str(BASE_DIR / 'mysql.cnf'),
-            'charset': 'utf8mb4',
-        },
-        'TEST': {'NAME': 'test_board_db'},   # 자동 테스트용 임시 DB
+# DB 고르기
+#  · 환경 변수 DATABASE_URL 이 있으면 → Supabase (PostgreSQL)
+#      내 PC: .env 파일에 DATABASE_URL=... / Render: Environment 에 DATABASE_URL
+#  · 없으면 → 내 PC의 MySQL (board_db, 접속 정보는 mysql.cnf)
+DATABASE_URL = os.environ.get('DATABASE_URL')
+if DATABASE_URL:
+    DATABASES = {
+        'default': dj_database_url.parse(DATABASE_URL, conn_max_age=600, ssl_require=True),
     }
-}
+else:
+    # mysql.cnf 는 .gitignore 에 있어 GitHub에 올라가지 않는다 → 견본: mysql.cnf.example
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'OPTIONS': {
+                'read_default_file': str(BASE_DIR / 'mysql.cnf'),
+                'charset': 'utf8mb4',
+            },
+            'TEST': {'NAME': 'test_board_db'},   # 자동 테스트용 임시 DB
+        }
+    }
 
 # ── 다시 SQLite로 돌아가고 싶을 때 ─────────────────────────────
 # 위 MySQL 설정을 주석 처리하고 아래 주석을 푼 뒤 python manage.py migrate
@@ -137,6 +164,11 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'   # collectstatic 이 모든 CSS·JS 를 모으는 곳 (배포용)
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'},
+}
 
 # 로그인 관련 주소
 LOGIN_URL = 'login'                 # 로그인이 필요할 때 보낼 곳

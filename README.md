@@ -88,6 +88,21 @@ python manage.py test
 MySQL 드라이버 `mysqlclient` 는 `requirements.txt` 에 들어 있다.
 SQLite로 되돌리려면 `config/settings.py` 의 주석을 바꾼다.
 
+## 인터넷에 공개하기 (Supabase + Render)
+
+| 무엇 | 역할 |
+|---|---|
+| Supabase | DB (PostgreSQL). 환경 변수 `DATABASE_URL` 이 있으면 이 DB를 쓴다 |
+| Render | Django 서버를 24시간 실행 (무료, `render.yaml` · `build.sh`) |
+
+1. Supabase 프로젝트를 만들고 **Connect → Session pooler** 주소를 복사한다.
+2. 내 PC `.env` 에 `DATABASE_URL=...` 을 넣고 `python manage.py migrate` → Supabase에 테이블 생성.
+3. Render → **New → Blueprint** → 이 GitHub 저장소 → `DATABASE_URL` 입력 → 배포.
+4. 노선도 인증키는 `/admin` → **API 인증키** 에 이름 `data_go_kr` 로 넣는다.
+
+내 PC(Windows)에서 MySQL까지 쓰려면 `pip install -r requirements-local.txt`
+(Render 는 `requirements.txt` 만 설치 — mysqlclient 제외).
+
 ## 주의
 
 - `SECRET_KEY` 는 개발용 기본값이 들어 있다. 실제로 배포할 때는 환경 변수 `DJANGO_SECRET_KEY` 로 새 키를 넣는다.

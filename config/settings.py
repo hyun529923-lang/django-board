@@ -46,6 +46,7 @@ INSTALLED_APPS = [
     # 우리가 만든 앱
     'accounts',   # 회원가입
     'board',      # 게시판
+    'route',      # 버스 노선도
 ]
 
 MIDDLEWARE = [

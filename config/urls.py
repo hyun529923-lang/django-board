@@ -15,5 +15,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
     path('accounts/', include('django.contrib.auth.urls')),  # login, logout 등
+    path('route/', include('route.urls')),                  # 버스 노선도
     path('', include('board.urls')),
 ]

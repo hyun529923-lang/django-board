@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}버스 노선도{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'route/route.css' %}">{% endblock %}
+
+{# 노선도는 화면 폭을 모두 쓴다 #}
+{% block main_class %}container-fluid px-3 route-page{% endblock %}
+{% block main_style %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+<!-- 버스 노선도: C:\Claud_work\MES_WEBDEV\nexus-mes\...\static\route\route.html 을 옮김 -->
+<button type="button" id="tabBus" hidden></button>
+<section class="bus" id="panelBus" aria-label="버스 노선도">
+    <div class="top">
+        <h1>버스 노선도</h1>
+        <div class="clock"><strong id="busClock"></strong><span class="bus-count">⏱ <span id="busCount">00:00 / 05:00</span></span><button type="button" id="busRefresh">새로고침</button></div>
+    </div>
+    <div class="layout">
+    <aside class="side">
+    <div class="box nums" id="numBox">
+    <h2>버스 번호</h2>
+    <div class="chips" id="busRouteButtons" aria-label="버스 번호"></div>
+    <div class="add" id="busAdd" hidden>
+        <form class="add-form" id="busAddForm"><label for="busAddNo">버스 번호</label><input id="busAddNo" autocomplete="off" placeholder="예: 4403"><button type="submit">검색</button></form>
+        <ul class="add-list" id="busAddList" aria-live="polite"></ul>
+    </div>
+    <details class="bus-key" id="busKeyBox">
+        <summary data-bus-i18n="keyTitle">실시간 위치 설정</summary>
+        <p data-bus-i18n="keyHelp"></p>
+        <form id="busKeyForm">
+            <label for="busKey" data-bus-i18n="keyLabel">공공데이터포털 인증키</label>
+            <input type="password" id="busKey" autocomplete="off">
+            <button type="submit" data-bus-i18n="keySave">저장</button>
+            <button type="button" id="busKeyDelete" data-bus-i18n="keyDelete">삭제</button>
+        </form>
+    </details>
+    </div>
+    <div id="sbar" class="hbar" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="버스 번호와 운행 버스 높이 조절" title="위아래로 끌어 높이 조절 · 두 번 누르면 원래 크기"></div>
+    <div class="box grow">
+    <h2 id="busCars">운행 중인 버스</h2>
+    <ul class="cars" id="busSummary" aria-live="polite" aria-label="운행 중인 버스"></ul>
+    </div>
+    </aside>
+    <div id="wbar" class="vbar" role="separator" aria-orientation="vertical" tabindex="0" aria-label="노선도 너비 조절" title="좌우로 끌어 노선도 너비 조절 · 두 번 누르면 원래 크기"></div>
+    <div class="main">
+    <div class="meta"><p class="weather-info" id="busStatus" aria-live="polite"></p><p class="weather-info" id="busEstimate"></p><p class="weather-info"><span data-bus-i18n="mapGuide"></span></p></div>
+    <div class="bus-trip" id="busTrip" aria-live="polite"></div>
+    <div class="route-box" id="mapBox">
+    <div class="route-map" id="busMap" role="list"></div>
+    <p class="source" data-bus-i18n="note"></p>
+    </div>
+    <div id="hbar" class="hbar" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="노선도 높이 조절" title="위아래로 끌어 노선도 높이 조절 · 두 번 누르면 원래 크기"></div>
+    </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<!-- 인증키: DB 테이블(route_apikey, 이름 data_go_kr)에서 꺼낸 값 -->
+<script>window.BUS_API_KEY = "{{ bus_api_key|escapejs }}";</script>
+<script>
+// 노선도 크기 : 세로 막대 = 너비, 가로 막대 = 높이. 이 브라우저에 기억, 두 번 누르면 원래 크기
+(() => {
+    const $ = id => document.getElementById(id);
+    const layout = document.querySelector(".layout"), side = document.querySelector(".side"), box = $("mapBox");
+    const store = (name, v) => { try { v ? localStorage.setItem(name, v) : localStorage.removeItem(name); } catch { } };
+    const load = name => { try { return Number(localStorage.getItem(name)) || 0; } catch { return 0; } };
+    const setW = w => {
+        const v = w ? Math.round(Math.max(180, Math.min(w, (layout.clientWidth || 1200) - 360))) : 0;
+        layout.style.setProperty("--side", v ? `${v}px` : "260px");
+        store("nexusRouteSide", v);
+    };
+    const setH = h => {
+        const v = h ? Math.round(Math.max(140, Math.min(h, 3000))) : 0;
+        box.style.flex = v ? "none" : "";
+        box.style.height = v ? `min(${v}px, max(140px, 100vh - 240px))` : "";
+        store("nexusRouteMapH", v);
+    };
+    const drag = (bar, x, get, set) => {
+        bar.addEventListener("pointerdown", e => {
+            if (e.button !== 0) return;
+            e.preventDefault();
+            const start = x ? e.clientX : e.clientY, from = get();
+            bar.setPointerCapture(e.pointerId);
+            const move = ev => set(from + (x ? ev.clientX : ev.clientY) - start);
+            const up = () => { bar.removeEventListener("pointermove", move); bar.removeEventListener("pointerup", up); bar.removeEventListener("pointercancel", up); };
+            bar.addEventListener("pointermove", move); bar.addEventListener("pointerup", up); bar.addEventListener("pointercancel", up);
+        });
+        bar.addEventListener("dblclick", () => set(0));
+        bar.addEventListener("keydown", e => {
+            const i = (x ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"]).indexOf(e.key);
+            if (i >= 0) { e.preventDefault(); set(get() + (i ? 30 : -30)); }
+        });
+    };
+    const nums = $("numBox");
+    const setN = h => {
+        const v = h ? Math.round(Math.max(70, Math.min(h, Math.max(70, side.clientHeight - 160)))) : 0;
+        nums.style.height = v ? `${v}px` : "";
+        nums.classList.toggle("sized", !!v);
+        store("nexusRouteNumsH", v);
+    };
+    drag($("sbar"), false, () => nums.offsetHeight, setN);
+    if (load("nexusRouteNumsH")) setN(load("nexusRouteNumsH"));
+    drag($("wbar"), true, () => side.offsetWidth, setW);
+    drag($("hbar"), false, () => box.offsetHeight, setH);
+    if (load("nexusRouteSide")) setW(load("nexusRouteSide"));
+    if (load("nexusRouteMapH")) setH(load("nexusRouteMapH"));
+})();
+</script>
+<script src="{% static 'route/bus-names.js' %}"></script>
+<script src="{% static 'route/bus-stops.js' %}"></script>
+<script src="{% static 'route/bus.js' %}"></script>
+<script>document.getElementById("tabBus").click();   // 열자마자 실시간 위치 조회</script>
+{% endblock %}

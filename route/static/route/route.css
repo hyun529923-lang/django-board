@@ -1,0 +1,168 @@
+/* 버스 노선도 스타일 — C:\Claud_work\MES_WEBDEV\nexus-mes\...\static\route\route.html 에서 옮김 (2026-12-02) */
+/* 게시판 공통 화면(base.html) 안에 들어가므로 body · nav · table 같은 전체 규칙은 뺐다 */
+        /* 버스 노선 */
+        /* 넓은 화면에서도 양옆 여백 없이 화면 폭을 모두 사용 */
+        .bus { max-width: none; margin: 0; }
+        .bus-key { max-width: 760px; margin-left: auto; margin-right: auto; }
+        /* 노란 버스 상자: 넓은 화면에서는 여러 개를 옆으로 나란히 */
+        .bus-summary { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); gap: 6px; }
+        .bus-clock { text-align: center; margin-bottom: 16px; }
+        .bus-time { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 16px; }
+        .bus-clock strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+        .bus-count { padding: 4px 12px; border-radius: 20px; background: #1a5fb4; color: #fff; font-weight: bold; font-variant-numeric: tabular-nums; }
+        .bus-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; }
+        .bus-buttons button { font: inherit; padding: 6px 16px; border: 1px solid #ccc; border-radius: 20px; background: #fff; cursor: pointer; }
+        .bus-buttons button[aria-pressed="true"] { background: #c0392b; border-color: #c0392b; color: #fff; }
+        .bus-summary { list-style: none; margin-top: 0; margin-bottom: 16px; padding: 0; }
+        .bus-summary li { display: flex; flex-wrap: wrap; justify-content: space-between; align-content: flex-start; gap: 4px 16px; margin-bottom: 0; padding: 10px 14px; background: #fff3b0; border-radius: 6px; }
+        .bus-key { margin-top: 0; margin-bottom: 16px; padding: 10px 14px; border: 1px solid #ccc; border-radius: 6px; }
+        .bus-key summary { cursor: pointer; font-weight: bold; }
+        .bus-key form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .bus-key input { flex: 1 1 220px; padding: 6px; }
+        /* ㄹ자 노선도 */
+        .route-map { display: grid; }
+        .stop { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 30px 8px 6px; text-align: center; font-size: 0.8rem; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+        .stop::before { content: ""; position: absolute; top: 14px; left: 0; right: 0; height: 4px; background: #c0392b; }
+        .stop.no-left::before { left: 50%; }
+        .stop.no-right::before { right: 50%; }
+        .stop.no-left.no-right::before { display: none; }
+        /* 줄 끝에서 아랫줄로 꺾이는 선 */
+        .turn { position: absolute; box-sizing: border-box; z-index: 1; top: 14px; height: calc(100% + 4px); border: 4px solid #c0392b; pointer-events: none; }
+        .turn-right { left: 50%; right: 0; border-left: 0; border-radius: 0 14px 14px 0; }
+        .turn-left { left: 0; right: 50%; border-right: 0; border-radius: 14px 0 0 14px; }
+        /* 진행 방향 화살표: 정류장 사이(칸 경계) 선 위에 표시 */
+        .arrow { position: absolute; z-index: 2; top: 7px; width: 18px; height: 18px; border-radius: 50%; background: #1a5fb4; color: #fff; font-size: 12px; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #1a5fb4; pointer-events: none; }
+        .arrow-right { right: 0; transform: translateX(50%); }
+        .arrow-left { left: 0; transform: translateX(-50%); }
+        .turn-right .arrow-down { top: 50%; right: -11px; transform: translateY(-50%); }
+        .turn-left .arrow-down { top: 50%; left: -11px; transform: translateY(-50%); }
+        .dot { position: absolute; z-index: 1; top: 8px; left: 50%; transform: translateX(-50%); width: 10px; height: 10px; border: 3px solid #c0392b; border-radius: 50%; background: #fff; }
+        .turn-label { padding: 1px 10px; border-radius: 10px; background: #c0392b; color: #fff; font-size: 0.75rem; }
+        .stop.turn-stop { outline: 2px solid #c0392b; outline-offset: -3px; }
+        .stop.pass { color: #999; }
+        .stop.pass .dot { top: 12px; width: 8px; height: 8px; border: 0; background: #c0392b; box-shadow: 0 0 0 2px #fff; }
+        /* 버스가 있는 칸: 노선 위에 큰 버스 그림을 올리고 깜빡이는 테두리로 강조 */
+        .stop.has-bus { padding-top: 48px; }
+        .stop.has-bus .dot { z-index: 2; top: -8px; width: 48px; height: 48px; border: 4px solid #c0392b; background: #ffe14d; box-shadow: 0 0 0 0 rgba(192, 57, 43, 0.7); font-size: 34px; line-height: 48px; animation: bus-pulse 1.4s infinite; }
+        @keyframes bus-pulse { to { box-shadow: 0 0 0 14px rgba(192, 57, 43, 0); } }
+        @media (prefers-reduced-motion: reduce) { .stop.has-bus .dot { animation: none; box-shadow: 0 0 0 6px rgba(192, 57, 43, 0.3); } }
+        .stop-name, .bus-summary a { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
+        .stop-name:hover, .bus-summary a:hover { color: #1a5fb4; text-decoration-style: solid; }
+        .stop-time { color: #666; font-size: 0.75rem; }
+        .stop-total { color: #1a5fb4; }
+        .stop.pickable { cursor: pointer; }
+        .stop.pickable:hover { background: #f0f4f8; }
+        .stop.in-trip { background: #dbe9fb; }
+        .stop.has-bus { background: #fff3b0; color: #111; }
+        .stop .bus-badge { font-size: 0.72rem; }
+        .stop small, .bus-summary small { display: block; color: #777; }
+        /* 출발·도착 선택: 노선표를 내려도 결과가 화면 위에 남음 */
+        .bus-trip { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 18px; margin-bottom: 10px; padding: 10px 14px; border: 2px solid #1a5fb4; border-radius: 6px; background: #eaf2fd; }
+        .bus-trip button { font: inherit; font-size: 0.85rem; cursor: pointer; }
+        .trip-label { display: inline-block; margin-right: 6px; padding: 1px 8px; border-radius: 10px; background: #1a5fb4; color: #fff; font-size: 0.8rem; }
+        .bus-badge { display: block; font-weight: bold; }
+        /* 출발 정류장을 고르면: 앞차까지 남은 정류장 수·소요시간 */
+        .bus-ahead { flex-basis: 100%; color: #1a5fb4; font-weight: bold; }
+        .bus-summary li.is-ahead { outline: 3px solid #1a5fb4; outline-offset: -3px; background: #ffe680; }
+        .bus-summary li.is-passed { background: #f1f1f1; color: #777; }
+        .bus-summary li.is-passed .bus-ahead { color: #777; font-weight: normal; }
+        .trip-ahead { flex-basis: 100%; text-align: center; font-weight: bold; color: #1a5fb4; }
+        .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 12px; font-size: 0.9rem; }
+        .source { text-align: center; font-size: 0.8rem; color: #777; }
+[hidden]{display:none !important}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.top h1{font-size:20px;margin:0}
+.clock{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:#475569;font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer}
+.clock button,.add-form button,.add-list button{border:1px solid #cbd5e1;border-radius:8px;background:#fff;padding:4px 12px}
+h2{font-size:13px;color:#475569;margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-flex;align-items:center;border:2px solid #cbd5e1;border-radius:20px;background:#fff;overflow:hidden}
+.chip[aria-current="true"]{border-color:#2563eb;background:#dbeafe}
+.chip button{border:0;background:transparent;padding:4px 6px 4px 12px;font-size:13px}
+.chip[aria-current="true"] .chip-name{color:#1d4ed8;font-weight:700}
+.chip .chip-x{padding:4px 10px 4px 4px;color:#94a3b8;font-size:16px;line-height:1}
+.chip-x:hover{color:#dc2626}
+.chip-add{border:1px dashed #64748b;border-radius:20px;background:#fff;padding:5px 14px;font-size:13px}
+.add{background:#f1f5f9;border-radius:10px;padding:10px 12px;margin-top:8px;max-width:720px;font-size:13px}
+.add-form{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.add-form input{border:1px solid #cbd5e1;border-radius:8px;padding:5px 10px;font:inherit;width:160px}
+.add-list{list-style:none;margin:8px 0 0;padding:0;max-height:230px;overflow:auto}
+.add-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #e2e8f0;padding:5px 0}
+.add-list button:disabled{opacity:.5;cursor:default}
+.weather-info{margin:8px 0 0;text-align:left;font-size:12px;color:#64748b}
+.bus-key{margin:8px 0 0;max-width:720px}
+.cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;list-style:none;margin:0;padding:0}
+.cars li{margin:0;padding:0;background:transparent;border:0;display:flex}
+.cars li.empty{font-size:13px;color:#64748b}
+.car{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;border:2px solid #e2e8f0;border-radius:10px;background:#fff;padding:8px 10px;font-size:12px;color:#475569}
+.car:hover{border-color:#93c5fd}
+.car[aria-pressed="true"]{border-color:#2563eb;background:#eff6ff}
+.car-no{font-size:14px;font-weight:700;color:#111827}
+.car-seat{color:#15803d;font-weight:700}.car-seat.few{color:#b45309}
+.cars li.is-passed .car{background:#f1f5f9;opacity:.7}
+.cars li.is-ahead .car{border-color:#f59e0b;background:#fffbeb}
+#busMap .stop.selected{outline:3px solid #2563eb;outline-offset:-3px;background:#dbeafe}
+/* 위쪽 압축 : 노선도를 위로 (2026-12-02 사용자) */
+.top{flex-wrap:wrap;justify-content:flex-start;margin-bottom:6px;gap:6px 12px}
+.top h1{font-size:17px}
+.top .chips{flex:1 1 300px}
+.clock{margin-left:auto}
+.bus-count{padding:2px 10px}
+.clock strong{font-size:13px}
+.chip button{padding:2px 4px 2px 10px}.chip .chip-x{padding:2px 8px 2px 2px}.chip-add{padding:3px 12px}
+.add{margin:0 0 6px}
+.cars{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px;margin:0}
+.car{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:4px 8px;line-height:1.35;border-radius:8px}
+.car-no{font-size:13px;grid-column:1}.car-seat{grid-column:2;grid-row:1}
+.car-line,.car .bus-ahead{grid-column:1/-1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.meta{display:flex;flex-wrap:wrap;gap:0 16px;margin:4px 0}
+.meta p{margin:0;font-size:11.5px}
+#panelBus .bus-trip{gap:2px 14px;margin:0 0 4px;padding:3px 10px;border-width:1px;font-size:13px}
+.route-map{margin-top:0}
+/* 왼쪽 : 버스 번호 · 운행 중인 버스 / 오른쪽 : 노선도 (2026-12-02 사용자 그림) */
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:10px;align-items:start}
+.main{min-width:0}
+.side{position:sticky;top:6px;display:flex;flex-direction:column;gap:8px;height:calc(100vh - 56px)}
+.box{border:1px solid #cbd5e1;border-radius:10px;background:#fff;padding:8px}
+.box h2{margin:0 0 6px;font-size:13px;color:#1e3a5f}
+.box.grow{flex:1 1 0;min-height:140px;overflow:auto}
+.side .chips{flex-direction:column;align-items:stretch;flex-wrap:nowrap;max-height:38vh;overflow:auto;gap:4px}
+.side .chip{justify-content:space-between;border-radius:8px;flex:none}
+.side .chip-name{flex:1;text-align:left;padding:5px 8px}
+.side .chip-add{border-radius:8px;flex:none}
+.side .add{padding:8px;margin:6px 0 0}.side .add-form input{width:100%}
+.side .add-list li{font-size:12px}.side .add-list button{flex:none;padding:2px 8px}
+.side .bus-key{font-size:12px;margin:6px 0 0}.side .bus-key input{width:100%}
+.side .cars{grid-template-columns:minmax(0,1fr)}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto}.box.grow{flex:none;max-height:50vh}}
+/* C안 + 끌어서 크기 조절 : 노선도만 상자 안에서 스크롤 (2026-12-02 사용자) */
+.layout{grid-template-columns:var(--side,260px) 12px minmax(0,1fr);gap:2px}
+.main{display:flex;flex-direction:column;height:calc(100vh - 56px);position:sticky;top:6px}
+.route-box{flex:1 1 0;min-height:140px;overflow-y:auto;overflow-x:hidden;border:1px solid #cbd5e1;border-radius:10px;background:#fff;padding:4px 14px}
+.vbar,.hbar{display:flex;align-items:center;justify-content:center;flex:none;touch-action:none;user-select:none;border-radius:6px}
+.vbar{cursor:col-resize;align-self:stretch}.hbar{cursor:row-resize;height:14px}
+.vbar::after,.hbar::after{content:"";border-radius:9px;background:#64748b}
+.vbar::after{width:5px;height:72px}.hbar::after{width:90px;height:5px}
+.vbar:hover,.hbar:hover,.vbar:focus-visible,.hbar:focus-visible{background:#dbeafe;outline:0}
+.vbar:hover::after,.hbar:hover::after{background:#2563eb}
+@media (max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.vbar{display:none}.main{position:static;height:auto}.route-box{flex:none;height:70vh}}
+.side{gap:0}
+.box.nums{flex:none;overflow:auto;max-height:calc(100% - 160px)}
+.box.nums.sized .chips{max-height:none;overflow:visible}
+.chip-name[data-city]::before{content:attr(data-city);margin-right:6px;padding:0 5px;border-radius:5px;background:#1d4ed8;color:#fff;font-size:11px}
+/* 버스 번호 끌어서 순서 바꾸기 */
+.chip[draggable="true"]{cursor:grab}.chip[draggable="true"] .chip-name{cursor:grab}
+.chip[draggable="true"] .chip-name::after{content:"⋮⋮";float:right;color:#94a3b8;letter-spacing:-2px}
+.chip.dragging{opacity:.45}
+.chip.drop-before{box-shadow:0 -4px 0 #2563eb}.chip.drop-after{box-shadow:0 4px 0 #2563eb}
+/* 잔여시간 카운트다운 : 카드 오른쪽, 빈자리 아래 */
+.car .car-line{grid-column:1}
+.car .car-wait{grid-column:2;grid-row:2 / span 2;align-self:center;justify-self:end;min-width:92px;text-align:right;font-size:32px;line-height:1.1;font-weight:800;color:#1d4ed8;font-variant-numeric:tabular-nums}
+.car .car-wait.soon{color:#dc2626}
+.car .car-wait.none{font-size:11px;font-weight:400;color:#94a3b8;max-width:70px}
+
+/* 게시판 위쪽 메뉴(약 70px)만큼 높이를 줄임 */
+.side, .main { height: calc(100vh - 130px); }
+.route-page h1 { font-size: 17px; margin: 0; }
+#panelBus { font-family: "Malgun Gothic", "Segoe UI", sans-serif; color: #1f2937; }

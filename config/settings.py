@@ -105,7 +105,14 @@ WSGI_APPLICATION = 'config.wsgi.application'
 #  · 환경 변수 DATABASE_URL 이 있으면 → Supabase (PostgreSQL)
 #      내 PC: .env 파일에 DATABASE_URL=... / Render: Environment 에 DATABASE_URL
 #  · 없으면 → 내 PC의 MySQL (board_db, 접속 정보는 mysql.cnf)
-DATABASE_URL = os.environ.get('DATABASE_URL')
+DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
+if os.environ.get('RENDER') and not DATABASE_URL:
+    # Render 에는 MySQL 이 없으므로 DATABASE_URL 이 꼭 있어야 한다
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured(
+        'Render 환경 변수에 DATABASE_URL 이 없습니다. '
+        'Environment 에 Supabase Session pooler 주소를 넣고 다시 배포하세요.'
+    )
 if DATABASE_URL:
     DATABASES = {
         'default': dj_database_url.parse(DATABASE_URL, conn_max_age=600, ssl_require=True),
